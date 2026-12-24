@@ -86,4 +86,81 @@ public class ProdutosDAO {
 
         return listagem;
     }
-}
+public void venderProduto(Integer id) {
+
+    String sql = "UPDATE produtos SET status = ? WHERE id = ?";
+
+    conn = new conectaDAO().connectDB();
+
+    try {
+        prep = conn.prepareStatement(sql);
+
+        prep.setString(1, "Vendido");
+        prep.setInt(2, id);
+
+        int linhasAfetadas = prep.executeUpdate();
+
+        if (linhasAfetadas > 0) {
+            JOptionPane.showMessageDialog(null,
+                    "Produto vendido com sucesso!");
+        } else {
+            JOptionPane.showMessageDialog(null,
+                    "Produto não encontrado!");
+        }
+
+    } catch (SQLException erro) {
+
+        JOptionPane.showMessageDialog(null,
+                "Erro ao vender produto: " + erro.getMessage());
+
+    } finally {
+        try {
+            if (prep != null) prep.close();
+            if (conn != null) conn.close();
+        } catch (SQLException erro) {
+            JOptionPane.showMessageDialog(null, erro.getMessage());
+        }
+    }
+}public ArrayList<ProdutosDTO> listarProdutosVendidos() {
+
+    ArrayList<ProdutosDTO> listagem = new ArrayList<>();
+
+    String sql = "SELECT * FROM produtos WHERE status = ?";
+
+    conn = new conectaDAO().connectDB();
+
+    try {
+        prep = conn.prepareStatement(sql);
+        prep.setString(1, "Vendido");
+
+        resultset = prep.executeQuery();
+
+        while (resultset.next()) {
+
+            ProdutosDTO produto = new ProdutosDTO();
+
+            produto.setId(resultset.getInt("id"));
+            produto.setNome(resultset.getString("nome"));
+            produto.setValor(resultset.getInt("valor"));
+            produto.setStatus(resultset.getString("status"));
+
+            listagem.add(produto);
+        }
+
+    } catch (SQLException erro) {
+
+        JOptionPane.showMessageDialog(null,
+                "Erro ao listar produtos vendidos: " + erro.getMessage());
+
+    } finally {
+        try {
+            if (resultset != null) resultset.close();
+            if (prep != null) prep.close();
+            if (conn != null) conn.close();
+        } catch (SQLException erro) {
+            JOptionPane.showMessageDialog(null, erro.getMessage());
+        }
+    }
+
+    return listagem;
+}}
